@@ -24,26 +24,7 @@ Wiring Razorpay's checkout is easy. Handling what happens after the payment is w
 
 ## How it works
 
-```mermaid
-flowchart LR
-  Browser["Customer browser<br/>(checkout widget)"]
-  API["Your backend<br/>(payments router)"]
-  RZP["Razorpay"]
-  Producer["Webhook receiver<br/>verifies signature<br/>no DB access"]
-  WQ[("Events queue")]
-  Consumer["Event processor<br/>applies each event once"]
-  FQ[("Fulfillment queue")]
-  Fulfillment["Fulfillment worker<br/>runs your code"]
-  DB[("Postgres")]
-
-  Browser -->|1. create order| API
-  Browser -->|pay| RZP
-  RZP -->|2. payment webhook| Producer
-  Producer --> WQ --> Consumer
-  Consumer <--> DB
-  Consumer -->|3. payment confirmed| FQ --> Fulfillment
-  Fulfillment <--> DB
-```
+![How it works](docs/images/how-it-works.png)
 
 1. The customer pays through the widget, using an order your backend created.
 2. Razorpay sends a webhook. The receiver checks the signature and queues it.
